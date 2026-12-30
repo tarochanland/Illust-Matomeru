@@ -22,6 +22,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
+/* iPhone: 文字の自動拡大と連続タップでの拡大を止め、横にずれないようにする（ピンチでの拡大は残す） */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; overflow-x: hidden; }
+button, input, label, a, #empty, .cell { touch-action: manipulation; }
 body {
   display: grid;
   grid-template-columns: 330px minmax(0, 1fr) 360px;
@@ -165,7 +168,8 @@ footer .credit a:hover { color: var(--ink); }
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   header { order: -2; }
   main { order: -1; }
-  #desk { flex: none; aspect-ratio: 1; max-height: 80vh; }
+  .panel, .side { min-width: 0; }
+  #desk { flex: none; width: calc(100% - 32px); aspect-ratio: 1; max-height: 80vh; }
   footer { order: 1; }
   .scroll { overflow: visible; }
 }
@@ -781,7 +785,10 @@ function grab() {
   drag.on = true; drag.el.classList.add('moving');
   $('ghost').src = byId(drag.id).thumb; $('ghost').hidden = false;
 }
-function moveGhost(x, y) { $('ghost').style.left = x + 'px'; $('ghost').style.top = y + 'px'; }
+function moveGhost(x, y) { // 画面の外にはみ出すと iPhone でページが横にずれるため、左右は画面内に収める
+  const g = $('ghost'), half = g.offsetWidth / 2;
+  g.style.left = Math.max(half, Math.min(document.documentElement.clientWidth - half, x)) + 'px'; g.style.top = y + 'px';
+}
 function endDrag() {
   if (!drag) return;
   clearTimeout(drag.timer);
